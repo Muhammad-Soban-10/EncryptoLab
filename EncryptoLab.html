@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x2fPG4W62UkVNRHfDQXwPnYDQmVbEqujBhP7yEMvQzw='; style-src 'sha256-yn7YyEBtNWrwJdxXUm6luRZJEhqQCVuEAwxVPE7IkFw='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>EncryptoLab · Local cryptography workspace</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#112f32;--sub:#526869;--accent:#00785f;--line:#dce6e4;--tint:#e8f8f2;font:15px/1.52 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f5f8f7}
+body{margin:0}
+button,input,textarea,select{color:inherit;font:inherit}
+button{background:none;border:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:9px;justify-content:center;font-size:14px;font-weight:600}
+button:disabled{opacity:.57;cursor:wait}
+button:hover{color:var(--accent)}
+:focus-visible{outline:3px solid #31b49d;outline-offset:3px}
+svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.defs{position:absolute;width:0;height:0}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,3.1vw,44px);font-weight:660;letter-spacing:-1.5px;line-height:1.15}
+h2{font-size:20px;letter-spacing:-.55px;line-height:1.3}
+p{color:var(--sub)}
+aside{background:#102e30;color:#e6f7f4;width:236px;height:100dvh;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:30px 17px 24px;overflow:auto}
+.brand{display:flex;align-items:center;letter-spacing:-.85px;font-size:22px;font-weight:680;padding-left:10px}
+.brand span{color:#75e4c8}
+.brand svg{stroke:none;width:34px;height:34px;margin-right:10px}
+.navlabel{font-weight:600;font-size:10px;letter-spacing:1.9px;text-transform:uppercase;color:#8daba9;margin:54px 15px 13px}
+nav{display:grid;gap:6px}
+aside button{font-weight:500;font-size:15px;justify-content:flex-start;text-align:left;width:100%;padding:13px 14px;border-radius:10px;gap:13px;color:#c4d7d6;white-space:nowrap}
+aside button:hover{background:#193f40;color:white}
+nav button[aria-current=page]{background:#21534e;color:#97f5d6;font-weight:600}
+.sidefoot{margin-top:auto;padding-top:42px}
+.release{border-top:1px solid #ffffff1f;margin:14px 10px 0;padding-top:19px;font-size:13px;color:#9bb7b4;display:flex;justify-content:space-between}
+.release span{font:12px Consolas,monospace;background:#234446;color:#c0ddda;border-radius:5px;padding:3px 7px}
+main{margin-left:236px}
+header{height:74px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 4.5%;font-size:14px;gap:25px}
+.crumb{color:var(--sub)}
+.crumb span{margin:0 12px;color:#9eafab}
+.crumb strong{color:var(--ink);font-weight:600}
+.local{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#127660;background:#e6f7ef;border:1px solid #cbeee0;padding:6px 13px;border-radius:25px}
+.local i{width:7px;height:7px;background:#13a47e;border-radius:50%;box-shadow:0 0 0 3px #63c6a32a}
+#reset{color:var(--sub);font-size:13px}
+#reset:hover{color:var(--accent)}
+.canvas{width:91%;max-width:1100px;margin:auto;padding:clamp(28px,5vh,58px) 0 24px}
+#intro p{font-size:16px;margin-top:9px}
+.workspace{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,31%);gap:24px;align-items:start}
+.studio,.explain,dialog{min-width:0;border:1px solid var(--line);border-radius:20px;background:white;box-shadow:0 4px 14px #0a393306,0 2px 3px #18392c03}
+.studio{padding:clamp(20px,2.2vw,34px)}
+#switches{display:flex;gap:4px;background:#edf3f1;border-radius:12px;padding:5px;margin-bottom:24px}
+#switches:empty{display:none}
+#switches button{flex:1;padding:10px 3px;border-radius:9px;font-size:14px;color:#526965}
+#switches button[aria-pressed=true]{color:#006d57;background:white;box-shadow:0 2px 5px #193b3214,0 0 0 1px #00000006}
+#switches svg{width:16px;height:16px}
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:21px}
+.drop{width:100%;padding:22px 10px;border:1.6px dashed #85cbb6;background:#f4fcf9;border-radius:15px;display:flex;flex-direction:column;gap:5px;justify-content:center;text-align:center;min-height:181px}
+.drop:hover,.drop.over{border-color:var(--accent);background:#e7faf3}
+.drop strong{font-size:17px;letter-spacing:-.25px;overflow-wrap:anywhere;max-width:100%;color:var(--ink)}
+.drop small,.hint{font-size:13px;font-weight:400;color:var(--sub);line-height:1.5}
+.drop small{overflow-wrap:anywhere}
+.drop .browse,.minor{color:var(--accent);font-size:13px;font-weight:600}
+.drop .browse{margin-top:4px}
+.uploadMark{background:#d9f5eb;color:#087b60;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:6px}
+.uploadMark svg{width:25px;height:25px}
+.drop.compact{padding:14px;min-height:0;gap:7px;display:grid;grid-template-columns:auto minmax(0,1fr);text-align:left;justify-items:start}
+.compact .uploadMark{margin:0 6px 0 0;width:38px;height:38px;grid-row:1/3}
+.compact strong{font-size:14px}
+.compact small{grid-column:2}
+.field{display:grid;gap:8px;min-width:0}
+.fieldtop,.between,.dialogtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+label,.fieldtop{font-weight:600;font-size:14px}
+textarea,input:not([type=checkbox]),select{display:block;min-width:0;width:100%;background:#fff;border:1px solid #cbdad7;border-radius:10px;font-size:15px;padding:12px 14px}
+textarea{resize:vertical}
+textarea.mono,.mono{font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere;word-break:break-word}
+.password{position:relative}
+.password input[type]{padding-right:85px}
+.password button{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--sub);padding:5px}
+.password button.copy{right:45px}
+.password button:hover{color:var(--accent)}
+.minor svg{width:16px;height:16px}
+.notice{display:flex;align-items:flex-start;gap:9px;color:var(--sub);font-size:13px;font-weight:400}
+input[type=checkbox]{margin:3px 0 0;accent-color:var(--accent)}
+.action,.secondary{min-height:46px;padding:12px 18px;border-radius:11px}
+.action{background:#007a62;color:#fff;box-shadow:0 2px 4px #02665318}
+.action:hover{background:#056653;color:white}
+.action svg:last-child{margin-left:3px}
+.secondary{border:1px solid #acd8cc;background:white;color:var(--accent)}
+.explain{overflow:hidden}
+.art{background:#103534}
+.art svg,.art img{width:100%;height:auto;display:block;stroke:none}
+#details{padding:22px 23px}
+#details h2{font-size:18px;margin-bottom:7px}
+#details p{font-size:14px}
+dl{margin:16px 0 0}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;border-top:1px solid #e7eeeb;padding:12px 0}
+dl div:last-child{padding-bottom:0}
+dt{color:var(--sub)}
+dd{margin:0;font-weight:600;text-align:right}
+#details .note{padding:13px 14px;background:#eff7f4;border-radius:11px;font-size:13px;margin-top:17px;color:#28534b}
+footer{display:flex;gap:8px;align-items:center;font-size:13px;color:#5e7470;margin:23px 2px}
+footer button{margin-left:auto;font-size:13px;color:#4b6661}
+footer svg{width:16px;color:var(--accent)}
+#output,#error{margin-top:20px;padding:17px;background:#ecfaf4;border:1px solid #c2ebdc;border-radius:14px;overflow-wrap:anywhere}
+#output{display:grid;gap:12px}
+#output:focus{outline:none}
+#output p{font-size:14px}
+#output h2{font-size:16px;display:flex;align-items:center;gap:8px;color:#08694f}
+#output.warn,#error{background:#fff5ef;color:#9d3422;border-color:#f7cbb8}
+#output.warn h2{color:#9d3422}
+#output .between{flex-wrap:wrap}
+#output .secondary{font-size:13px;min-height:36px;padding:8px 12px}
+#output .fingerprint{user-select:all}
+dialog{width:min(470px,92vw);padding:25px;color:var(--ink)}
+dialog::backdrop{background:#09292880;backdrop-filter:blur(4px)}
+#dialogBody h3{font-size:15px;margin:20px 0 4px}
+#dialogBody p{font-size:14px}
+#dialogBody button{margin-top:20px}
+#status{font-size:13px;color:var(--accent)}
+@media(max-width:1080px){aside{width:200px;padding:24px 10px}.brand{font-size:20px;padding-left:8px}.brand svg{width:28px}main{margin-left:200px}.workspace{gap:16px;grid-template-columns:minmax(0,1fr) 258px}#details{padding:17px}.canvas{width:93%}header{padding:0 3.5%}#switches button{gap:5px}}
+@media(max-width:900px){aside{position:static;width:100%;height:auto;padding:15px 4% 12px;display:grid;grid-template-columns:1fr auto}.brand{padding:0}.navlabel,.release,.crumb{display:none}.sidefoot{grid-row:1;grid-column:2;padding:0;margin:0}.sidefoot button{font-size:13px;padding:6px}nav{grid-column:1/-1;display:flex;margin-top:13px;overflow:auto;scrollbar-width:thin}nav button{padding:9px 12px;gap:7px;font-size:14px;flex:auto;justify-content:center}main{margin:0}header{height:50px;background:transparent;border:none;padding-top:8px}.local{margin-left:0;margin-right:auto}.canvas{padding-top:16px}.workspace{margin-top:20px}}
+@media(max-width:720px){.canvas{width:92%}.workspace{grid-template-columns:minmax(0,1fr)}.explain{display:grid;grid-template-columns:30% minmax(0,1fr)}.art{display:flex;align-items:center}.studio{padding:19px}.drop{min-height:160px}#intro p{font-size:14px}footer{flex-wrap:wrap}footer button{margin-left:0}.sidefoot button svg{display:none}#switches button{font-size:13px}}
+@media(max-width:540px){.explain{display:block}.art{display:none}nav{gap:2px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}nav button{padding:9px 1px 6px;flex-direction:column;font-size:11px;gap:5px;white-space:normal;text-align:center}nav button span{display:none}nav button:after{content:attr(data-short)}.canvas{padding-top:12px}.brand{font-size:19px}.studio{padding:15px}#switches{margin-bottom:17px}#switches button svg{display:none}.drop strong{font-size:15px}.fieldtop{flex-wrap:wrap}footer{font-size:11px;gap:6px}footer button{width:100%;padding:10px 0}.local{font-size:12px;padding:5px 11px}.notice{font-size:12px}form{gap:16px}#output .secondary{width:100%}}</style>
+
+
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="brand" viewBox="0 0 40 40"><path d="M20 1 38 11 20 21 2 11Z" fill="#a6fae0"/><path d="M2 15 20 25 38 15V22L20 32 2 22Z" fill="#47dac0"/><path d="m2 26 18 10 18-10v5L20 41 2 31Z" fill="#1fb098"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M3 19V6q0-2 2-2h5l3 3h6q2 0 2 2v10q0 1-2 1H5q-2 0-2-1ZM3 10h18"/></symbol>
+<symbol id="text" viewBox="0 0 24 24"><path d="M6 18h13q2 0 2-2V6q0-2-2-2H5Q3 4 3 6v15ZM7 9h10M7 13h6"/></symbol>
+<symbol id="sign" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19ZM13 20h8"/></symbol>
+<symbol id="hash" viewBox="0 0 24 24"><path d="M5 8h16M3 16h16M10 3 6 21M18 3l-4 18"/></symbol>
+<symbol id="lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 14h10"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+<symbol id="unlock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0M12 14v3"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 16V3M6 9l6-6 6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 3v13M6 10l6 6 6-6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 8h.1M12 12h.1M16 16h.1" stroke-width="3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="clear" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M12 12 21 3m-2 2 2 2m-6 2 2 2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+</svg>
+<aside>
+<div class="brand"><svg><use href="#brand"/></svg>Encrypto<span>Lab</span></div>
+<div class="navlabel">Workspace</div>
+<nav aria-label="Tools" id="nav"></nav>
+<div class="sidefoot">
+<button id="guide"><svg><use href="#book"/></svg>Quick guide</button>
+<div class="release"><b>Muhammad Soban</b><span>v2.0</span></div>
+</div>
+</aside>
+<main>
+<header><div class="crumb">Workspace <span>/</span> <strong id="crumb"></strong></div>
+<div class="local"><i></i> Local only</div>
+<button id="reset"><svg><use href="#clear"/></svg>Clear</button></header>
+<div class="canvas">
+<div id="intro"></div>
+<div class="workspace">
+<section class="studio">
+<div id="switches"></div>
+<form autocomplete="off" id="form" novalidate></form>
+<div id="error" role="alert" hidden></div>
+<div id="output" tabindex="-1" hidden></div>
+</section>
+<section class="explain">
+<div class="art" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 184" width="340" height="184" fill="none">
+<defs>
+ <pattern id="grid" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 12 0l12 7-12 7Z" stroke="#97fbd8" stroke-opacity=".09" stroke-width=".6"/></pattern>
+ <linearGradient id="face" x2="1" y2="1"><stop stop-color="#97ffe4"/><stop offset=".54" stop-color="#24caa2"/><stop offset="1" stop-color="#108575"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#12665c"/><stop offset=".5" stop-color="#169e88"/><stop offset=".52" stop-color="#085d53"/><stop offset="1" stop-color="#13a08b"/></linearGradient>
+ <linearGradient id="steel"><stop stop-color="#52bbaf"/><stop offset=".3" stop-color="#f0fff4"/><stop offset=".73" stop-color="#8df4dc"/><stop offset="1" stop-color="#2da48c"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#1db993" stop-opacity=".55"/><stop offset="1" stop-color="#123a39" stop-opacity="0"/></radialGradient>
+ <g id="pad">
+ <path d="M99 106v9q0 4 5 6l60 32q6 3 12 0l60-32q5-2 5-6v-9" fill="url(#edge)" stroke="#49c3a0"/>
+ <path d="M104 100l60-32q6-3 12 0l60 32q10 6 0 12l-60 32q-6 3-12 0l-60-32q-10-6 0-12Z" fill="#154d46" stroke="#a2fadb"/>
+ <path d="m106 117 16 9m4 2 6 3" stroke="#88ffce" stroke-width="2" stroke-linecap="round"/>
+ </g>
+</defs>
+<rect width="340" height="184" fill="#103534"/><rect width="340" height="184" fill="url(#grid)"/>
+<ellipse cx="170" cy="95" rx="142" ry="126" fill="url(#aura)"/>
+<g stroke="#66e7bf" stroke-width=".8" stroke-opacity=".68">
+<path d="m0 82 36 20 24-14 55 32m-120 4 29-17 66 38 52-30M204 100l63-36 24 14 55-32M191 138l53 30 28-16 42 24M84 7l35 20-38 22 66 38M340 112l-31 18-39-23-64 36"/>
+<path d="M57 23v42l39 22M256 19l-38 22v30M120 132l-42 24v22M259 120v18l34 20" stroke-dasharray="3 3"/>
+</g>
+<g fill="#b1ffcd"><circle cx="60" cy="88" r="2.7"/><circle cx="267" cy="64" r="3"/><circle cx="81" cy="49" r="2"/><circle cx="272" cy="152" r="2.5"/><circle cx="309" cy="130" r="2"/><circle cx="90" cy="145" r="2.5"/><circle cx="256" cy="19" r="2"/></g>
+<use href="#pad" y="11" opacity=".55"/><use href="#pad" y="-2"/><use href="#pad" y="-16"/>
+<path d="M114 90 170 60 226 90 170 120Z" fill="url(#face)" opacity=".55"/>
+<path d="M147 78V55c0-38 46-38 46 0v23" stroke="#064d47" stroke-width="15" transform="translate(4 2)"/>
+<path d="M147 78V55c0-38 46-38 46 0v23" stroke="url(#steel)" stroke-width="12"/>
+<path d="M134 74q0-9 9-9h57q10 0 10 9v31q0 8-9 8h-57q-10 0-10-9Z" fill="#086e5e" stroke="#7bf7c6" transform="translate(3 -4)"/>
+<rect x="130" y="65" width="77" height="52" rx="10" fill="url(#face)" stroke="#ccffe5" stroke-width="1.4"/>
+<path d="M165 92a7 7 0 1 1 7 0l2 10h-11Z" fill="#0e4742"/>
+<path d="m71 115 4-8 3 8 7 3-7 3-3 8-4-8-7-3ZM232 41l3-6 2 6 6 2-6 3-2 6-3-6-6-3Z" fill="#d9ffe7"/>
+</svg>
+</div>
+<div id="details"></div>
+</section>
+</div>
+<footer><svg><use href="#shield"/></svg>Processed on this device<span>·</span>No cloud storage<button id="credits">About EncryptoLab</button></footer>
+</div>
+</main>
+<dialog id="modal"><div class="dialogtop"><h2 id="dialogTitle"></h2><button type="button" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button></div><div id="dialogBody"></div></dialog>
+<script>'use strict';
+// All cryptographic primitives are provided by Web Crypto. No remote key service.
+const EL = (() => {
+  const subtle = globalThis.crypto?.subtle;
+  const LIMIT = 64 * 1024 * 1024;
+  const TEXT_LIMIT = 256 * 1024;
+  const ROUNDS = 600000;
+  const utf8 = new TextEncoder();
+  const encode = s => utf8.encode(s);
+  const decode = b => new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(b);
+  const bytes = n => crypto.getRandomValues(new Uint8Array(n));
+  const MAGIC = encode('ELB2');
+  const kinds = ['file','message','key'];
+  const invalid = 'This is not a supported EncryptoLab 2.0 package.';
+  const auth = 'Authentication failed. Check the password and make sure the package is unchanged.';
+  const hex = a => Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');
+  const EC = {name:'ECDSA',namedCurve:'P-256'};
+  const SIGN = {name:'ECDSA',hash:'SHA-256'};
+  function join(...parts) {
+    const out=new Uint8Array(parts.reduce((n,b)=>n+b.length,0));
+    let pos=0;
+    for(const part of parts){out.set(part,pos);pos+=part.length;}
+    return out;
+  }
+  function password() {
+    const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    return Array.from(bytes(24),b=>abc[b&63]).join('');
+  }
+  function checkPassword(p) {
+    if ([...p].length < 12 || encode(p).length > 1024 || !p.trim()) {
+      throw Error('Use at least 12 characters and at most 1,024 UTF-8 bytes.');
+    }
+  }
+  async function derive(p,salt,usage) {
+    checkPassword(p);
+    const material=await subtle.importKey('raw',encode(p),'PBKDF2',false,['deriveKey']);
+    return subtle.deriveKey({name:'PBKDF2',salt,iterations:ROUNDS,hash:'SHA-256'},
+      material,{name:'AES-GCM',length:256},false,[usage]);
+  }
+  function validName(name) {
+    return name && encode(name).length<=1024 && !/[\\/:*?"<>|\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(name)
+      && !/[. ]$/.test(name) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name);
+  }
+  async function seal(data,p,kind='file',name='') {
+    if (!kinds.includes(kind) || (kind==='file' ? !validName(name) : name!=='')) {
+      throw Error('Use a portable filename without directory separators, reserved names or special characters.');
+    }
+    if (data.length>(kind==='message'?TEXT_LIMIT:kind==='key'?4096:LIMIT)) throw Error('Input exceeds the size limit.');
+    const salt=bytes(16), iv=bytes(12);
+    const header=join(MAGIC,Uint8Array.of(kinds.indexOf(kind)),salt,iv);
+    const filename=encode(name);
+    const plain=join(Uint8Array.of(filename.length>>8, filename.length & 255),filename,data);
+    try {
+      const key=await derive(p,salt,'encrypt');
+      const encrypted=await subtle.encrypt({name:'AES-GCM',iv,additionalData:header,tagLength:128},key,plain);
+      return join(header,new Uint8Array(encrypted));
+    } finally { plain.fill(0); }
+  }
+  async function open(data,p,kind='file') {
+    const max=kind==='file'?LIMIT+1024:kind==='message'?TEXT_LIMIT:4096;
+    if (data.length<51 || data.length>max+51 || !MAGIC.every((b,i)=>data[i]===b)) throw Error(invalid);
+    if(!kinds.includes(kind)||kinds[data[4]]!==kind) throw Error('Choose a '+kind+' package for this tool.');
+    const key=await derive(p,data.subarray(5,21),'decrypt');
+    let plain;
+    try {
+      plain=new Uint8Array(await subtle.decrypt({name:'AES-GCM',iv:data.subarray(21,33),
+        additionalData:data.subarray(0,33),tagLength:128},key,data.subarray(33)));
+    } catch {throw Error(auth);}
+    try {
+      const n=plain[0]*256+plain[1];
+      if(n>1024 || n+2>plain.length || (kind!=='file' && n)) throw Error(invalid);
+      const name=decode(plain.subarray(2,n+2));
+      if(kind==='file' && (!validName(name)||plain.length-2-n>LIMIT)) throw Error(invalid);
+      return {name,data:plain.slice(n+2)};
+    } finally { plain.fill(0); }
+  }
+  function armor(data) {
+    let raw='';
+    for(let i=0;i<data.length;i+=8192) raw+=String.fromCharCode(...data.subarray(i,i+8192));
+    return 'EL2.'+btoa(raw);
+  }
+  function unarmor(s) {
+    const text=s.trim();
+    if (text.length>350000 || !/^EL2\.[A-Za-z0-9+/]+={0,2}$/.test(text)) throw Error(invalid);
+    try { return Uint8Array.from(atob(text.slice(4)),c=>c.charCodeAt(0)); }
+    catch {throw Error(invalid);}
+  }
+  async function digest(data,algo='SHA-256') {
+    if(!['SHA-256','SHA-384','SHA-512'].includes(algo))throw Error('Unsupported checksum.');
+    return hex(new Uint8Array(await subtle.digest(algo,data)));
+  }
+  async function keypair(p) {
+    checkPassword(p);
+    const keys=await subtle.generateKey(EC,true,['sign','verify']);
+    const pub=new Uint8Array(await subtle.exportKey('spki',keys.publicKey));
+    const raw=new Uint8Array(await subtle.exportKey('pkcs8',keys.privateKey));
+    try {return {pub,priv:await seal(raw,p,'key'),fingerprint:await digest(pub)};}
+    finally {raw.fill(0);}
+  }
+  async function sign(data,priv,p) {
+    const {data:raw}=await open(priv,p,'key');
+    try {
+      const key=await subtle.importKey('pkcs8',raw,EC,false,['sign']);
+      return new Uint8Array(await subtle.sign(SIGN,key,data));
+    } finally {raw.fill(0);}
+  }
+  async function verify(data,pub,sig) {
+    if(sig.length!==64) throw Error('Choose a 64-byte EncryptoLab signature.');
+    const key=await subtle.importKey('spki',pub,EC,false,['verify']);
+    return subtle.verify(SIGN,key,sig,data);
+  }
+  // Classroom transforms are intentionally separate from the authenticated package format.
+  function lesson(s,method,key,inverse=false) {
+    if(method==='Caesar' && !/^(?:[1-9]|1[0-9]|2[0-5])$/.test(key)) throw Error('Choose a shift from 1 to 25.');
+    if(method==='Vigenère' && !/^[a-z]+$/i.test(key)) throw Error('Enter a keyword using A–Z.');
+    let index=0;
+    return s.replace(/[A-Za-z]/g,c=>{
+      const base=c>='a'?97:65, x=c.charCodeAt(0)-base;
+      let step=method==='ROT13'?13:Number(key);
+      if(method==='Vigenère')step=key.toUpperCase().charCodeAt(index++%key.length)-65;
+      const result=method==='Atbash'?25-x:(x+(inverse?-step:step)+26)%26;
+      return String.fromCharCode(base+result);
+    });
+  }
+  return {LIMIT,TEXT_LIMIT,ROUNDS,encode,decode,password,checkPassword,validName,seal,open,
+    armor,unarmor,digest,keypair,sign,verify,lesson};
+})();
+if(typeof module!=='undefined') module.exports=EL;
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,css='',value)=>{
+  const n=document.createElement(tag);
+  if(css)n.className=css;
+  if(value!==undefined)n.textContent=value;
+  return n;
+};
+function icon(id){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use=document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#'+id);svg.append(use);svg.setAttribute('aria-hidden','true');
+  return svg;
+}
+function button(title,svg,click,css=''){
+  const b=el('button',css);b.type='button';
+  if(svg)b.append(icon(svg));
+  b.append(el('span','',title));b.onclick=click;
+  return b;
+}
+function dataSize(n){
+  return n>=1048576?(n/1048576).toFixed(2)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+' bytes';
+}
+const pages={
+  file:['File vault','Files','Encrypt or restore files and images without uploading them.',['Encrypt','Decrypt']],
+  text:['Secure text','Text','Turn a private message into a shareable encrypted block.',['Encrypt','Decrypt']],
+  sign:['Digital signatures','Sign','Sign a file or check its signature with a trusted public key.',['Create keys','Sign','Verify']],
+  hash:['Checksums','Hash','Calculate a file digest and compare it with an expected value.',[]],
+  lab:['Cipher lab','Lab','Explore historical ciphers with a message and a known key.',['Encode','Decode']]
+};
+let page='file', mode=0, session=0, busy=false;
+let files={}, generated=false;
+const form=$('form'), output=$('output');
+function explainer(title,body,fields,note){
+  const list=el('dl');
+  for(const [k,v] of fields){
+    const row=el('div');row.append(el('dt','',k),el('dd','',v));list.append(row);
+  }
+  $('details').replaceChildren(el('h2','',title),el('p','',body),list,el('p','note',note));
+}
+function describe(){
+  if(page==='file'||page==='text'){
+    explainer('How it works','A fresh salt and nonce make each encrypted copy different. Authentication checks for changes before revealing the content.',
+      [['Encryption','AES-256-GCM'],['Key derivation','PBKDF2-SHA-256'],['Iterations','600,000'],['Tag length','128 bits']],
+      mode?'Only EncryptoLab 2.0 packages work here. Keep the original app for older files.':'Keep your password somewhere safe. There is no reset or recovery service.');
+  }else if(page==='sign'){
+    explainer('Signing identity','Your private key signs the file. A recipient can check the original bytes with your public key and the detached signature.',
+      [['Algorithm','ECDSA'],['Curve','P-256'],['Digest','SHA-256'],['Signature','64 bytes']],
+      'Check the public key fingerprint with the signer over a trusted channel. A signature does not hide the file.');
+  }else if(page==='hash'){
+    explainer('Integrity check','A checksum lets you compare a file with an independently obtained digest without sharing its contents.',
+      [['Input','One file'],['Encoding','Hexadecimal'],['Processing','Local']],
+      'Use a checksum from a trusted source. A match alone cannot identify the publisher.');
+  }else{
+    explainer('Learning mode','These historical transformations work on letters A–Z. Spaces, punctuation and all other characters stay in place.',
+      [['Methods','4'],['Letter case','Preserved'],['Input','Plain text']],
+      'Use these examples for learning only. Protect private messages with Secure text.');
+  }
+}
+function invalidate(){
+  output.hidden=true;output.className='';output.replaceChildren();
+  $('error').hidden=true;$('error').textContent='';
+}
+function field(id,name,kind='text',hint=''){
+  const wrap=el('div','field'), top=el('div','fieldtop'), label=el('label','',name);
+  label.htmlFor=id;top.append(label);
+  const input=el(['textarea','select'].includes(kind)?kind:'input');
+  input.id=id;
+  if(input.tagName==='INPUT')input.type=kind;
+  input.spellcheck=false;
+  input.autocomplete='off';
+  wrap.append(top,input);
+  if(hint)wrap.append(el('p','hint',hint));
+  form.append(wrap);
+  return {wrap,top,input};
+}
+function choices(id,name,values){
+  const {input}=field(id,name,'select');
+  values.forEach(v=>input.append(el('option','',v)));
+  return input;
+}
+function pick(id,title,compact=false,max=EL.LIMIT,subtitle='Any format · Up to 64 MiB'){
+  const inp=el('input'); inp.type='file'; inp.hidden=true;inp.id=id;
+  const drop=button('',null,()=>inp.click(),'drop'+(compact?' compact':''));
+  drop.id='pick-'+id;
+  function paint(f){
+    const stamp=el('span','uploadMark');stamp.append(icon(f?'check':'upload'));
+    drop.replaceChildren(stamp,el('strong','',f?f.name:title),el('small','',f?dataSize(f.size)+' · '+title:subtitle));
+    if(!compact)drop.append(el('span','browse',f?'Choose another file':'Browse files'));
+  }
+  function choose(list){
+    if(busy || !list.length)return;
+    invalidate();
+    const f=list[0];
+    if(list.length!==1 || f.size>max){
+      delete files[id];paint(null);
+      return fail(list.length!==1?'Choose one file at a time.':'This selection exceeds '+dataSize(max)+'.');
+    }
+    files[id]=f;paint(f);
+  }
+  inp.onchange=()=>{choose(inp.files);inp.value='';};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');choose(e.dataTransfer.files);};
+  paint(null);form.append(inp,drop);
+}
+async function copy(text,b){
+  try{
+    await navigator.clipboard.writeText(text);
+    b.title='Copied';b.replaceChildren(icon('check'),el('span','','Copied'));
+    if(b.classList.contains('copy'))b.replaceChildren(icon('check'));
+  }catch {fail('Clipboard unavailable. Select and copy the value manually.');}
+}
+function passwordInput(create){
+  const {input,top,wrap}=field('password','Password','password');
+  input.autocomplete=create?'new-password':'off';
+  input.placeholder=create?'At least 12 characters':'Enter the original password';
+  const holder=el('div','password');input.replaceWith(holder);
+  const eye=button('','eye',()=>{
+    const hide=input.type==='text';
+    input.type=hide?'password':'text';
+    eye.setAttribute('aria-label',hide?'Show password':'Hide password');
+    eye.setAttribute('aria-pressed',String(!hide));
+  });
+  eye.setAttribute('aria-label','Show password');eye.setAttribute('aria-pressed','false');
+  holder.append(input,eye);
+  if(!create)return;
+  const clip=button('','copy',()=>copy(input.value,clip),'copy');clip.hidden=true;
+  clip.setAttribute('aria-label','Copy generated password');holder.append(clip);
+  const confirm=field('confirm','Confirm password','password');
+  confirm.input.autocomplete='new-password';confirm.input.placeholder='Repeat the password';
+  const ack=el('label','notice'), check=el('input');
+  check.type='checkbox';check.id='saved';ack.hidden=true;
+  ack.append(check,el('span','','I saved this generated password separately. Clearing this page removes it.'));
+  wrap.append(ack);
+  top.append(button('Generate','dice',()=>{
+    invalidate();generated=true;input.value=EL.password();clip.hidden=false;
+    clip.replaceChildren(icon('copy'));clip.title='Copy generated password';
+    if(input.type==='password')eye.click();
+    confirm.input.value='';confirm.wrap.hidden=true;ack.hidden=false;check.checked=false;
+  },'minor'));
+  input.addEventListener('input',()=>{
+    if(!generated)return;
+    generated=false;clip.hidden=true;ack.hidden=true;check.checked=false;confirm.wrap.hidden=false;
+  });
+}
+function getPassword(create){
+  const p=$('password').value;
+  EL.checkPassword(p);
+  if(create && generated && !$('saved').checked)throw Error('Save your generated password and tick the confirmation box.');
+  if(create && !generated && $('confirm').value!==p)throw Error('The passwords do not match.');
+  return p;
+}
+function render(next=page,tab=0){
+  session++;busy=false;page=next;mode=tab;files={};generated=false;invalidate();
+  form.replaceChildren();$('switches').replaceChildren();
+  const [name,short,lead,modes]=pages[page];
+  $('crumb').textContent=name;
+  for(const n of $('nav').children){
+    if(n.id==='nav-'+page)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');
+  }
+  $('intro').replaceChildren(el('h1','',name),el('p','',lead));describe();
+  modes.forEach((label,i)=>{
+    const b=button(label,page==='sign'?['key','sign','shield'][i]:page==='lab'?null:i?'unlock':'lock',()=>{if(i!==mode)render(page,i);});
+    b.id='mode-'+i;b.setAttribute('aria-pressed',String(i===mode));$('switches').append(b);
+  });
+  let action, symbol;
+  if(page==='file'){
+    pick('source',mode?'Drop an .elab file here':'Drop a file or image here',false,EL.LIMIT+(mode?1075:0),mode?'EncryptoLab 2.0 · Encrypted file':'Any format · Up to 64 MiB');
+    passwordInput(!mode);
+    action=mode?'Decrypt file':'Encrypt file';symbol=mode?'unlock':'lock';
+  }else if(page==='text'){
+    const {input}=field('message',mode?'Encrypted message':'Your message','textarea',mode?'Paste the complete EL2. block.':'Up to 256 KiB of UTF-8 text.');
+    input.rows=5;input.placeholder=mode?'EL2.…':'Type or paste your message here…';
+    input.maxLength=mode?350000:262144;
+    passwordInput(!mode);
+    action=mode?'Decrypt message':'Encrypt message';symbol=mode?'unlock':'lock';
+  }else if(page==='sign'){
+    if(mode===0){
+      form.append(el('h2','','Create a signing key pair'),el('p','','Download both keys. Keep the password-protected private key to yourself and share only the public key.'));
+      passwordInput(true);action='Create key pair';symbol='key';
+    }else{
+      pick('source','Select the original file',true);
+      if(mode===1){
+        pick('private','Choose private key',true,4147,'Encrypted .elkey file');
+        passwordInput(false);action='Sign file';symbol='sign';
+      }else{
+        pick('public','Choose public key',true,512,'Public .elpub file');
+        pick('signature','Choose signature',true,64,'Detached .elsig file');
+        action='Verify signature';symbol='shield';
+      }
+    }
+  }else if(page==='hash'){
+    pick('source','Drop a file here');
+    choices('algorithm','Algorithm',['SHA-256','SHA-384','SHA-512']);
+    field('expected','Expected checksum (optional)').input.placeholder='Paste hexadecimal digest to compare';
+    action='Calculate checksum';symbol='hash';
+  }else{
+    const choice=choices('cipher','Cipher',['Caesar','Vigenère','Atbash','ROT13']);
+    const key=field('lessonKey','Shift');
+    function configure(){
+      key.wrap.hidden=['Atbash','ROT13'].includes(choice.value);
+      key.top.firstChild.textContent=choice.value==='Caesar'?'Shift (1–25)':'Keyword (A–Z)';
+      key.input.value=choice.value==='Caesar'?'3':'ORBIT';
+    }
+    choice.onchange=configure;configure();
+    const input=field('lesson','Message','textarea').input;input.rows=4;input.maxLength=20000;
+    input.value=mode?'Khoor, Zruog!':'Hello, World!';
+    action=mode?'Decode message':'Encode message';symbol='lab';
+  }
+  const run=button(action,symbol,null,'action');run.id='run';run.type='submit';form.append(run);
+  if(!crypto?.subtle || !window.isSecureContext){
+    run.disabled=true;fail('Web Crypto is unavailable. Open the downloaded HTML directly in a current Chrome or Edge browser.');
+  }
+}
+function fail(message){
+  invalidate();$('error').textContent=message;$('error').hidden=false;
+}
+function save(label,name,data){
+  const b=button(label,'download',()=>{
+    const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
+    a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  },'secondary');
+  return b;
+}
+function show(title,body,warn=false){
+  output.hidden=false;output.className=warn?'warn':'';
+  const h=el('h2');h.append(icon(warn?'close':'check'),el('span','',title));
+  output.append(h,el('p','',body));
+}
+function textResult(text,label='Result'){
+  const v=el('textarea','mono');v.id='result';v.readOnly=true;v.rows=4;v.value=text;v.setAttribute('aria-label',label);
+  const b=button('Copy','copy',()=>copy(v.value,b),'secondary');
+  const actions=el('div','between');actions.append(b,save('Save text','EncryptoLab-message.txt',EL.encode(text)));
+  output.append(v,actions);
+}
+function fingerprint(s){
+  const d=el('code','mono fingerprint',s);d.id='fingerprint';
+  const b=button('Copy digest','copy',()=>copy(s,b),'minor');
+  output.append(d,b);
+}
+async function read(id){
+  const chosen=files[id];
+  if(!chosen) throw Error('Missing input. '+$('pick-'+id).querySelector('strong').textContent+'.');
+  return new Uint8Array(await chosen.arrayBuffer());
+}
+function freeze(on) {
+  busy=on;
+  for(const control of document.querySelectorAll('form button,form input,form textarea,form select,#switches button,nav button')) control.disabled=on;
+  form.setAttribute('aria-busy',String(on));
+}
+async function run(e){
+  e.preventDefault();
+  if(busy)return;
+  const ticket=session;
+  function current(){if(ticket!==session)throw Error('Cleared');}
+  invalidate();freeze(true);
+  const submit=$('run'),old=submit.lastChild.textContent;
+  submit.lastChild.textContent='Working…';
+  try{
+    if(page==='file'){
+      const data=await read('source');current();
+      const key=getPassword(!mode);
+      if(mode===0){
+        const encrypted=await EL.seal(data,key,'file',files.source.name);current();
+        show('File encrypted','The original filename is protected inside the package. Your source file is unchanged.');
+        output.append(save('Download .elab','EncryptoLab-'+EL.password().slice(0,8)+'.elab',encrypted));
+      }else{
+        const result=await EL.open(data,key);current();
+        show('File authenticated',result.name+' · '+dataSize(result.data.length)+'. Only open files from trusted sources.');
+        output.append(save('Download original',result.name,result.data));
+      }
+    }else if(page==='text'){
+      const key=getPassword(!mode),text=$('message').value;
+      if(!text)throw Error('Enter a message first.');
+      const result=mode?EL.decode((await EL.open(EL.unarmor(text),key,'message')).data):
+        EL.armor(await EL.seal(EL.encode(text),key,'message'));
+      current();show(mode?'Message authenticated':'Message encrypted',mode?'The password and authentication tag were accepted.':'Share the full block. Send the password separately.');
+      textResult(result);
+    }else if(page==='sign'){
+      if(!mode){
+        const keys=await EL.keypair(getPassword(true));current();
+        const tag=keys.fingerprint.slice(0,12);
+        show('Key pair ready','Download both keys before switching tools. Public key fingerprint (SHA-256)');
+        fingerprint(keys.fingerprint);
+        const controls=el('div','between');
+        controls.append(save('Private key',tag+'.elkey',keys.priv),save('Public key',tag+'.elpub',keys.pub));
+        output.append(controls);
+      }else if(mode===1){
+        const [data,priv]=await Promise.all([read('source'),read('private')]);current();
+        const sig=await EL.sign(data,priv,getPassword(false));current();
+        show('File signed','Share the original file, detached signature and public key. Keep the private key secret.');
+        output.append(save('Download signature','EncryptoLab.elsig',sig));
+      }else{
+        const [data,pub,sig]=await Promise.all([read('source'),read('public'),read('signature')]);current();
+        const match=await EL.verify(data,pub,sig),fp=await EL.digest(pub);current();
+        show(match?'Signature verified':'Invalid signature',match?'These bytes match this key and signature. Confirm the public key fingerprint with the signer.':'The signature does not match this file and public key.',!match);
+        fingerprint(fp);
+      }
+    }else if(page==='hash'){
+      const algo=$('algorithm').value,expected=$('expected').value.trim().toLowerCase();
+      const n=Number(algo.slice(4))/4;
+      if(expected && (!/^[a-f0-9]+$/.test(expected)||expected.length!==n))throw Error('Expected '+n+' hexadecimal characters for '+algo+'.');
+      const digest=await EL.digest(await read('source'),algo);current();
+      const mismatch=Boolean(expected && expected!==digest);
+      show(!expected?'Checksum ready':mismatch?'Checksum mismatch':'Checksums match',algo+' · '+files.source.name,mismatch);
+      fingerprint(digest);
+    }else{
+      const s=$('lesson').value;
+      if(!s)throw Error('Enter a message first.');
+      const result=EL.lesson(s,$('cipher').value,$('lessonKey').value,Boolean(mode));
+      show(mode?'Decoded text':'Encoded text','Classroom demonstration only.');textResult(result);
+    }
+    current();
+    output.focus({preventScroll:true});
+    output.scrollIntoView({block:'nearest'});
+  }catch(err){
+    if(session===ticket){
+      fail(err instanceof DOMException?'Unable to process this input. Confirm the selected files and format.':err.message);
+      $('error').scrollIntoView({block:'nearest'});
+    }
+  }finally{
+    if(session===ticket){freeze(false);submit.lastChild.textContent=old;}
+  }
+}
+function guide(about){
+  $('dialogTitle').textContent=about?'About EncryptoLab':'Quick guide';
+  const body=$('dialogBody');body.replaceChildren();
+  const rows=about?[
+    ['EncryptoLab 2.0','A local cryptography workspace by Muhammad Soban.'],
+    ['Local processing','This edition uses the Web Crypto API. No account, remote service or app storage is required.'],
+    ['Scope','The package format is new in 2.0. It does not open earlier releases. This project has not had an independent security audit.']
+  ]:[
+    ['Protect a file','Select a document or image, enter a unique password and download the .elab package. Try restoring it before moving the original.'],
+    ['Share a message','Use Secure text and send the EL2. block. Communicate the password using a separate trusted channel.'],
+    ['Sign and verify','Save both keys. Sign with the private key. Verify with the same file, the public key and the .elsig signature. Confirm the fingerprint independently.'],
+    ['Clear your workspace','Changing tools or pressing Clear discards unsaved form data. Clear does not remove downloads or clipboard contents.']
+  ];
+  for(const [title,text] of rows)body.append(el('h3','',title),el('p','',text));
+  $('modal').showModal();
+}
+for(const [id,[name,short]] of Object.entries(pages)){
+  const b=button(name,id,()=>{if(id!==page)render(id);});
+  b.id='nav-'+id;b.dataset.short=short;b.setAttribute('aria-label',name);$('nav').append(b);
+}
+$('dismiss').onclick=()=>$('modal').close();
+$('guide').onclick=()=>guide(false);
+$('credits').onclick=()=>guide(true);
+$('reset').onclick=()=>{render(page,mode);freeze(false);};
+form.oninput=invalidate;form.onchange=e=>{if(e.target.type!=='file')invalidate();};
+form.onsubmit=run;
+for(const type of ['dragover','drop'])window.addEventListener(type,e=>e.preventDefault());
+window.addEventListener('pagehide',()=>{render('file');freeze(false);});
+render();</script></body></html>

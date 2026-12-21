@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>EncryptoLab · Local cryptography workspace</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="core.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="brand" viewBox="0 0 40 40"><path d="M20 1 38 11 20 21 2 11Z" fill="#a6fae0"/><path d="M2 15 20 25 38 15V22L20 32 2 22Z" fill="#47dac0"/><path d="m2 26 18 10 18-10v5L20 41 2 31Z" fill="#1fb098"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M3 19V6q0-2 2-2h5l3 3h6q2 0 2 2v10q0 1-2 1H5q-2 0-2-1ZM3 10h18"/></symbol>
+<symbol id="text" viewBox="0 0 24 24"><path d="M6 18h13q2 0 2-2V6q0-2-2-2H5Q3 4 3 6v15ZM7 9h10M7 13h6"/></symbol>
+<symbol id="sign" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19ZM13 20h8"/></symbol>
+<symbol id="hash" viewBox="0 0 24 24"><path d="M5 8h16M3 16h16M10 3 6 21M18 3l-4 18"/></symbol>
+<symbol id="lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 14h10"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+<symbol id="unlock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0M12 14v3"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 16V3M6 9l6-6 6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 16v3q0 2 2 2h12q2 0 2-2v-3M12 3v13M6 10l6 6 6-6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 8h.1M12 12h.1M16 16h.1" stroke-width="3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="clear" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M12 12 21 3m-2 2 2 2m-6 2 2 2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+</svg>
+<aside>
+<div class="brand"><svg><use href="#brand"/></svg>Encrypto<span>Lab</span></div>
+<div class="navlabel">Workspace</div>
+<nav aria-label="Tools" id="nav"></nav>
+<div class="sidefoot">
+<button id="guide"><svg><use href="#book"/></svg>Quick guide</button>
+<div class="release"><b>Muhammad Soban</b><span>v2.0</span></div>
+</div>
+</aside>
+<main>
+<header><div class="crumb">Workspace <span>/</span> <strong id="crumb"></strong></div>
+<div class="local"><i></i> Local only</div>
+<button id="reset"><svg><use href="#clear"/></svg>Clear</button></header>
+<div class="canvas">
+<div id="intro"></div>
+<div class="workspace">
+<section class="studio">
+<div id="switches"></div>
+<form autocomplete="off" id="form" novalidate></form>
+<div id="error" role="alert" hidden></div>
+<div id="output" tabindex="-1" hidden></div>
+</section>
+<section class="explain">
+<div class="art" aria-hidden="true">
+<img src="vault.svg" alt="">
+</div>
+<div id="details"></div>
+</section>
+</div>
+<footer><svg><use href="#shield"/></svg>Processed on this device<span>·</span>No cloud storage<button id="credits">About EncryptoLab</button></footer>
+</div>
+</main>
+<dialog id="modal"><div class="dialogtop"><h2 id="dialogTitle"></h2><button type="button" aria-label="Close" id="dismiss"><svg><use href="#close"/></svg></button></div><div id="dialogBody"></div></dialog>
+</body></html>

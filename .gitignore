@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+node_modules/
+*.log
+.env*
+*.elkey
+*.elpub
+*.elsig
+*.elab
+*.pem
+*.zip
+.DS_Store
+Thumbs.db
+EncryptoLab-message.txt
+*.key

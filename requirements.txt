@@ -1,0 +1,2 @@
+# Optional Python adapter only. The dashboard has no dependencies.
+cryptography>=46,<52

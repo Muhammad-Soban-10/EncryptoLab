@@ -1,0 +1,38 @@
+name: EncryptoLab checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Rebuild the single-file dashboard
+        run: |
+          python tools/build.py
+          git diff --exit-code -- EncryptoLab.html
+          sha256sum --check SHA256SUMS
+      - name: Run Web Crypto and interoperability tests
+        run: |
+          python -m pip install -r requirements.txt
+          node --test tests/core.cjs
+          python tests/interop.py -v
+      - name: Test the local dashboard in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/test" --no-audit --no-fund --ignore-scripts playwright@1.58.2
+          NODE_PATH="$RUNNER_TEMP/test/node_modules" node tests/browser.cjs
