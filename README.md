@@ -4,7 +4,7 @@
 
 Protect a document, send encrypted text or verify a signed file. EncryptoLab runs from one HTML file in Chrome or Edge. The browser edition needs no installation, server, account or network connection.
 
-[Open the HTML file on GitHub](EncryptoLab.html) · [Read the five-page report](docs/EncryptoLab-Report.pdf) · [View mobile layout](docs/images/mobile.png) · [Technical notes](docs/Format.md)
+[User guide](docs/guide.md) · [Single-file app](EncryptoLab.html) · [Five-page report](docs/EncryptoLab-Report.pdf) · [Mobile layout](docs/images/mobile.png) · [Technical notes](docs/Format.md)
 
 ![EncryptoLab file vault with password controls and local processing details](docs/images/workspace.png)
 
